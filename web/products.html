@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Products | E-Commerce</title>
+<style>
+:root{
+  --primary:#ff9900;
+  --dark:#222;
+  --bg:#f6f7fb;
+  --card:#fff;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,Arial,sans-serif;background:var(--bg);}
+header{
+  background:#111;color:#fff;padding:15px 20px;
+  display:flex;justify-content:space-between;align-items:center;
+  position:sticky;top:0;z-index:1000;
+}
+header h1{font-size:22px;}
+header nav a{color:#fff;margin:0 10px;text-decoration:none;}
+header nav a:hover{color:var(--primary);}
+.main{max-width:1200px;margin:auto;padding:20px;}
+.controls{
+  display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;
+  justify-content:space-between;
+}
+.search-bar input{
+  padding:10px 14px;border:1px solid #ccc;border-radius:8px;width:250px;
+}
+.filter select{
+  padding:10px;border:1px solid #ccc;border-radius:8px;
+}
+.products{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:20px;
+}
+.product{
+  background:var(--card);
+  border-radius:12px;
+  box-shadow:0 4px 14px rgba(0,0,0,0.08);
+  overflow:hidden;
+  transition:.3s;
+  display:flex;flex-direction:column;
+}
+.product:hover{transform:translateY(-5px);}
+.product img{
+  width:100%;height:180px;object-fit:cover;
+}
+.details{padding:15px;flex:1;display:flex;flex-direction:column;}
+.details h3{margin-bottom:6px;font-size:18px;color:var(--dark);}
+.price{font-weight:600;color:#28a745;margin-bottom:6px;}
+.rating{color:#f7b500;font-size:14px;margin-bottom:10px;}
+.add-btn{
+  margin-top:auto;
+  padding:10px;
+  background:var(--primary);
+  border:none;border-radius:8px;
+  color:#fff;font-weight:600;cursor:pointer;
+  transition:.2s;
+}
+.add-btn:hover{background:#ff7a00;}
+@media(max-width:600px){
+  .controls{flex-direction:column;align-items:flex-start;}
+  .search-bar input{width:100%;}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>E-Commerce Store</h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="products.html" style="color:var(--primary);">Products</a>
+    <a href="cart.html">Cart</a>
+    <a href="login.html">Login</a>
+  </nav>
+</header>
+
+<div class="main">
+  <div class="controls">
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search products...">
+    </div>
+    <div class="filter">
+      <select id="categoryFilter">
+        <option value="all">All Categories</option>
+        <option value="laptop">Laptops</option>
+        <option value="mobile">Mobiles</option>
+        <option value="audio">Audio</option>
+        <option value="accessory">Accessories</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="products" id="productsGrid">
+  </div>
+</div>
+
+<script>
+function getRandomImage(id) {
+
+  return `https://picsum.photos/seed/${id}/300/200`;
+}
+
+
+const products = [
+  { id: 1, name: "HP Spectre x360 Laptop", price: 1299, category: "laptop", rating: 4.7, img: getRandomImage(1) },
+  { id: 2, name: "Dell XPS 13 Laptop", price: 1199, category: "laptop", rating: 4.6, img: getRandomImage(2) },
+  { id: 3, name: "iPhone 15 Pro", price: 1399, category: "mobile", rating: 4.8, img: getRandomImage(3) },
+  { id: 4, name: "Samsung Galaxy S24", price: 1099, category: "mobile", rating: 4.5, img: getRandomImage(4) },
+  { id: 5, name: "Sony WH-1000XM5 Headphones", price: 399, category: "audio", rating: 4.9, img: getRandomImage(5) },
+  { id: 6, name: "JBL Flip 6 Speaker", price: 129, category: "audio", rating: 4.4, img: getRandomImage(6) },
+  { id: 7, name: "Apple Watch Series 9", price: 449, category: "accessory", rating: 4.7, img: getRandomImage(7) },
+  { id: 8, name: "Logitech MX Master 3S Mouse", price: 99, category: "accessory", rating: 4.6, img: getRandomImage(8) }
+];
+
+const grid = document.getElementById('productsGrid');
+const searchInput = document.getElementById('searchInput');
+const categoryFilter = document.getElementById('categoryFilter');
+
+function render(data) {
+  grid.innerHTML = '';
+  if (data.length === 0) {
+    grid.innerHTML = '<p>No products found.</p>';
+    return;
+  }
+  data.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'product';
+    div.innerHTML = `
+      <img src="${p.img}" alt="${p.name}">
+      <div class="details">
+        <h3>${p.name}</h3>
+        <div class="price">₹${p.price}</div>
+        <div class="rating">${'★'.repeat(Math.round(p.rating))} (${p.rating})</div>
+        <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+function filterProducts() {
+  const txt = searchInput.value.toLowerCase();
+  const cat = categoryFilter.value;
+  const filtered = products.filter(p => {
+    const matchesText = p.name.toLowerCase().includes(txt);
+    const matchesCat = (cat === 'all' || p.category === cat);
+    return matchesText && matchesCat;
+  });
+  render(filtered);
+}
+searchInput.addEventListener('input', filterProducts);
+categoryFilter.addEventListener('change', filterProducts);
+
+function addToCart(id) {
+  const item = products.find(p => p.id === id);
+  let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+  const existing = cart.find(i => i.id === item.id);
+  if (existing) existing.qty += 1;
+  else cart.push({ ...item, qty: 1 });
+  localStorage.setItem('cart', JSON.stringify(cart));
+  alert(`${item.name} added to cart!`);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  render(products);
+});
+</script>
+</body>
+</html>
+
+
+
+
+

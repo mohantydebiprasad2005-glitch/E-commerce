@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Cart</title>
+ <link rel="stylesheet" href="css/style.css">
+<style>
+:root{
+  --primary:#ff9900;
+  --bg:#f6f7fb;
+  --card:#fff;
+  --dark:#222;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:system-ui,Arial,sans-serif;
+  background:var(--bg);
+  padding:20px;
+}
+h1{
+  text-align:center;
+  margin-bottom:20px;
+}
+.cart-container{
+  display:grid;
+  grid-template-columns:2fr 1fr;
+  gap:20px;
+  max-width:1200px;
+  margin:auto;
+}
+.cart-items{
+  background:var(--card);
+  border-radius:12px;
+  padding:20px;
+  box-shadow:0 4px 14px rgba(0,0,0,.1);
+}
+.cart-item{
+  display:grid;
+  grid-template-columns:80px 1fr 100px 100px 40px;
+  align-items:center;
+  gap:15px;
+  padding:12px 0;
+  border-bottom:1px solid #eee;
+}
+.cart-item:last-child{border-bottom:none;}
+.cart-item img{
+  width:80px;
+  height:80px;
+  object-fit:cover;
+  border-radius:8px;
+}
+.item-name{font-weight:600;color:var(--dark);}
+.price{font-weight:600;}
+.qty input{
+  width:60px;
+  padding:6px;
+  border:1px solid #ccc;
+  border-radius:6px;
+  text-align:center;
+}
+.remove-btn{
+  background:none;
+  border:none;
+  color:red;
+  font-size:20px;
+  cursor:pointer;
+}
+.summary{
+  background:var(--card);
+  border-radius:12px;
+  padding:20px;
+  box-shadow:0 4px 14px rgba(0,0,0,.1);
+  height:fit-content;
+}
+.summary h2{margin-bottom:20px;}
+.summary-row{
+  display:flex;
+  justify-content:space-between;
+  margin:10px 0;
+}
+.total{
+  font-size:20px;
+  font-weight:700;
+}
+.btn{
+  display:block;
+  width:100%;
+  padding:12px;
+  margin-top:20px;
+  background:var(--primary);
+  color:#fff;
+  border:none;
+  border-radius:8px;
+  font-weight:600;
+  font-size:16px;
+  cursor:pointer;
+  transition:.2s;
+}
+.btn:hover{background:#ff7a00;}
+.clear-btn{
+  margin-top:10px;
+  background:#ccc;
+  color:#000;
+}
+@media(max-width:900px){
+  .cart-container{grid-template-columns:1fr;}
+  .cart-item{grid-template-columns:60px 1fr 80px 80px 30px;}
+}
+</style>
+</head>
+<body>
+<h1>Shopping Cart</h1>
+
+<div class="cart-container">
+  <div class="cart-items" id="cartItems"></div>
+
+  <div class="summary" id="summary">
+    <h2>Order Summary</h2>
+    <div class="summary-row"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+    <div class="summary-row"><span>Tax (5%)</span><span id="tax">₹0</span></div>
+    <div class="summary-row total"><span>Total</span><span id="grandTotal">₹0</span></div>
+    <button class="btn" onclick="checkout()">Checkout</button>
+    <button class="btn clear-btn" onclick="clearCart()">Clear Cart</button>
+  </div>
+</div>
+
+<script>
+// ----- CART LOGIC -----
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+cart = cart.map(item => ({
+  ...item,
+  qty: item.qty || 1,
+  price: parseFloat(item.price.toString().replace(/[^0-9.-]+/g,""))
+}));
+
+const cartItemsEl = document.getElementById('cartItems');
+const subtotalEl = document.getElementById('subtotal');
+const taxEl = document.getElementById('tax');
+const grandEl = document.getElementById('grandTotal');
+
+function renderCart(){
+  cartItemsEl.innerHTML='';
+  if(cart.length===0){
+    cartItemsEl.innerHTML='<p>Your cart is empty.</p>';
+    subtotalEl.textContent='₹0';
+    taxEl.textContent='₹0';
+    grandEl.textContent='₹0';
+    return;
+  }
+
+  cart.forEach(item=>{
+    const div=document.createElement('div');
+    div.className='cart-item';
+    div.innerHTML=`
+      <img src="${item.img}" alt="">
+      <div class="item-name">${item.name}</div>
+      <div class="price">₹${item.price}</div>
+      <div class="qty"><input type="number" min="1" value="${item.qty}" onchange="updateQty('${item.name}',this.value)"></div>
+      <button class="remove-btn" onclick="removeItem('${item.name}')">&times;</button>
+    `;
+    cartItemsEl.appendChild(div);
+  });
+  updateSummary();
+}
+
+function updateQty(name,value){
+  const item = cart.find(i=>i.name===name);
+  item.qty = parseInt(value) || 1;
+  localStorage.setItem("cart", JSON.stringify(cart));
+  renderCart();
+}
+
+function removeItem(name){
+  cart = cart.filter(i=>i.name!==name);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  renderCart();
+}
+
+function clearCart(){
+  if(confirm('Clear all items?')){
+    cart=[];
+    localStorage.removeItem("cart");
+    renderCart();
+  }
+}
+
+function updateSummary(){
+  const subtotal = cart.reduce((sum,i)=>sum + i.price*i.qty,0);
+  const tax = Math.round(subtotal*0.05);
+  const grand = subtotal + tax;
+  subtotalEl.textContent='₹'+subtotal;
+  taxEl.textContent='₹'+tax;
+  grandEl.textContent='₹'+grand;
+}
+
+// ----- CHECKOUT REDIRECT -----
+function checkout(){
+  if(cart.length === 0){
+    alert("Cart is empty!");
+    return;
+  }
+  // Save cart data to localStorage to use in payment page
+  localStorage.setItem("cart", JSON.stringify(cart));
+  // Redirect to payment page
+  window.location.href = "payment.html";
+}
+
+renderCart();
+</script>
+</body>
+</html>

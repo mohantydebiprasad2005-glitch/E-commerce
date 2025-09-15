@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | E-Commerce</title>
+ <link rel="stylesheet" href="css/style.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Poppins',Arial,sans-serif;background:#f4f6fa;min-height:100vh;display:flex;flex-wrap:wrap;}
+.sidebar{width:240px;background:#3a6073;color:#fff;flex-shrink:0;display:flex;flex-direction:column;padding:25px 15px;transition:all .3s ease;}
+.sidebar h2{text-align:center;margin-bottom:25px;font-size:22px;letter-spacing:1px;}
+.sidebar a{color:#fff;text-decoration:none;display:block;padding:12px 18px;border-radius:8px;margin-bottom:12px;text-align:left;transition:background 0.3s;}
+.sidebar a:hover,.sidebar a.active{background:#4a7f97;}
+.main{flex:1;padding:30px;width:calc(100% - 240px);transition:all .3s ease;}
+h1{font-size:28px;margin-bottom:20px;color:#333;}
+h2{margin:35px 0 18px;font-size:22px;color:#333;}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;}
+.card{background:#fff;border-radius:12px;padding:20px;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,0.08);transition:transform .3s;}
+.card:hover{transform:translateY(-5px);}
+.card h3{color:#444;margin-bottom:10px;}
+.card p{font-size:24px;font-weight:600;color:#3a6073;}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.05);}
+th,td{padding:14px 16px;border-bottom:1px solid #eee;text-align:left;font-size:15px;}
+th{background:#f4f4f4;color:#333;}
+tr:hover td{background:#f9f9f9;}
+button.action-btn{padding:6px 12px;margin:2px;border:none;border-radius:6px;color:#fff;cursor:pointer;transition:0.3s;}
+button.edit{background:#28a745;}
+button.delete{background:#dc3545;}
+button.edit:hover{background:#218838;}
+button.delete:hover{background:#c82333;}
+@media(max-width:900px){.sidebar{width:100%;flex-direction:row;padding:10px;overflow-x:auto;}.sidebar h2{display:none;}.sidebar a{flex:1;text-align:center;margin:0 6px;white-space:nowrap;}.main{width:100%;padding:20px;}}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <h2>Admin</h2>
+  <a href="#" class="active" onclick="showSection(event,'dashboard')">Dashboard</a>
+  <a href="#" onclick="showSection(event,'orders')">Orders</a>
+  <a href="#" onclick="showSection(event,'products')">Products</a>
+  <a href="#" onclick="showSection(event,'users')">Users</a>
+  <a href="index.html" target="_blank">View Site</a>
+  <a href="#" onclick="logout(event)">Logout</a>
+</div>
+
+<div class="main">
+  <section id="dashboard" class="page">
+    <h1>Dashboard Overview</h1>
+    <div class="cards">
+      <div class="card"><h3>Total Users</h3><p>120</p></div>
+      <div class="card"><h3>Total Orders</h3><p>45</p></div>
+      <div class="card"><h3>Total Products</h3><p>36</p></div>
+      <div class="card"><h3>Revenue</h3><p>$12,500</p></div>
+    </div>
+    <h2>Recent Orders</h2>
+    <table>
+      <thead><tr><th>Order ID</th><th>User</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>#1001</td><td>John Doe</td><td>$350</td><td>Shipped</td></tr>
+        <tr><td>#1002</td><td>Jane Smith</td><td>$120</td><td>Pending</td></tr>
+        <tr><td>#1003</td><td>Alex Brown</td><td>$540</td><td>Delivered</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="orders" class="page" style="display:none;">
+    <h1>Orders</h1>
+    <table>
+      <thead><tr><th>Order ID</th><th>User</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="ordersTable">
+        <tr><td>#1001</td><td>John Doe</td><td>$350</td><td>Shipped</td>
+          <td><button class="action-btn edit" onclick="editOrder(this)">Edit</button>
+          <button class="action-btn delete" onclick="deleteRow(this)">Delete</button></td></tr>
+        <tr><td>#1002</td><td>Jane Smith</td><td>$120</td><td>Pending</td>
+          <td><button class="action-btn edit" onclick="editOrder(this)">Edit</button>
+          <button class="action-btn delete" onclick="deleteRow(this)">Delete</button></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="products" class="page" style="display:none;">
+    <h1>Products</h1>
+    <button onclick="addProduct()">Add New Product</button>
+    <table>
+      <thead><tr><th>Product</th><th>Price</th><th>Action</th></tr></thead>
+      <tbody id="productsTable">
+        <tr><td>Gaming Laptop</td><td>$1499</td>
+          <td><button class="action-btn edit" onclick="editProduct(this)">Edit</button>
+          <button class="action-btn delete" onclick="deleteRow(this)">Delete</button></td></tr>
+        <tr><td>Wireless Earbuds</td><td>$299</td>
+          <td><button class="action-btn edit" onclick="editProduct(this)">Edit</button>
+          <button class="action-btn delete" onclick="deleteRow(this)">Delete</button></td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section id="users" class="page" style="display:none;">
+    <h1>Users</h1>
+    <table>
+      <thead><tr><th>Name</th><th>Email</th><th>Action</th></tr></thead>
+      <tbody id="usersTable">
+        <tr><td>John Doe</td><td>john@example.com</td>
+          <td><button class="action-btn delete" onclick="deleteRow(this)">Delete</button></td></tr>
+        <tr><td>Jane Smith</td><td>jane@example.com</td>
+          <td><button class="action-btn delete" onclick="deleteRow(this)">Delete</button></td></tr>
+      </tbody>
+    </table>
+  </section>
+</div>
+
+<script>
+function showSection(e,id){
+  e.preventDefault();
+  document.querySelectorAll('.sidebar a').forEach(a=>a.classList.remove('active'));
+  e.target.classList.add('active');
+  document.querySelectorAll('.page').forEach(sec=>sec.style.display='none');
+  document.getElementById(id).style.display='block';
+}
+function logout(e){e.preventDefault(); alert("Logged out!"); window.location.href="login.html";}
+
+// CRUD functions
+function deleteRow(btn){btn.closest('tr').remove();}
+function editOrder(btn){let row=btn.closest('tr'); let status=prompt("Enter new status:", row.cells[3].innerText); if(status) row.cells[3].innerText=status;}
+function editProduct(btn){let row=btn.closest('tr'); let name=prompt("Enter product name:", row.cells[0].innerText); let price=prompt("Enter price:", row.cells[1].innerText); if(name) row.cells[0].innerText=name; if(price) row.cells[1].innerText=price;}
+function addProduct(){
+  let name=prompt("Product name:");
+  let price=prompt("Price:");
+  if(name && price){
+    let table=document.getElementById("productsTable");
+    let row=table.insertRow();
+    row.insertCell(0).innerText=name;
+    row.insertCell(1).innerText=price;
+    let cell=row.insertCell(2);
+    cell.innerHTML='<button class="action-btn edit" onclick="editProduct(this)">Edit</button> <button class="action-btn delete" onclick="deleteRow(this)">Delete</button>';
+  }
+}
+</script>
+
+</body>
+</html>
+
+

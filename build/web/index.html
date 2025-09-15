@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Commerce Store</title>
+ <link rel="stylesheet" href="css/style.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#f4f6fa;color:#333;line-height:1.6;}
+
+header{
+  background:#3a6073;
+  padding:18px 25px;
+  color:#fff;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:sticky;
+  top:0;
+  z-index:1000;
+  box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+header h1{font-size:24px;}
+nav a{
+  color:#fff;
+  text-decoration:none;
+  margin:0 10px;
+  font-weight:500;
+  transition:color 0.3s;
+}
+nav a:hover{color:#ffcc00;}
+
+.hero{
+  position:relative;
+  height:400px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  overflow:hidden;
+  color:white;
+}
+.hero-video{
+  position:absolute;
+  top:50%;
+  left:50%;
+  min-width:100%;
+  min-height:100%;
+  width:auto;
+  height:auto;
+  z-index:0;
+  transform:translate(-50%, -50%);
+  object-fit:cover;
+  filter:brightness(50%);
+}
+.hero-content{
+  position:relative;
+  z-index:1;
+}
+.hero h1{font-size:42px;margin-bottom:15px;}
+.hero p{font-size:20px;opacity:0.9;}
+
+.categories{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:20px 10px;
+}
+.categories button{
+  padding:10px 18px;
+  border:none;
+  border-radius:8px;
+  background:#3a6073;
+  color:white;
+  cursor:pointer;
+  font-weight:600;
+  transition:background 0.3s;
+}
+.categories button.active,
+.categories button:hover{
+  background:#ffcc00;
+  color:#111;
+}
+
+#product-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+  padding:30px 20px;
+}
+.product{
+  background:#fff;
+  border-radius:12px;
+  padding:15px;
+  text-align:center;
+  box-shadow:0 5px 15px rgba(0,0,0,0.08);
+  transition:transform 0.3s, box-shadow 0.3s;
+}
+.product:hover{
+  transform:translateY(-5px);
+  box-shadow:0 8px 18px rgba(0,0,0,0.15);
+}
+.product img{
+  width:100%;
+  height:150px;
+  object-fit:cover;
+  border-radius:10px;
+  margin-bottom:10px;
+}
+.product h3{margin:10px 0;font-size:18px;}
+.product p{font-size:16px;color:#444;margin-bottom:10px;}
+.product button{
+  padding:8px 16px;
+  background:linear-gradient(90deg,#28a745,#20c997);
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:14px;
+  font-weight:600;
+}
+.product button:hover{
+  background:linear-gradient(90deg,#218838,#198754);
+}
+
+footer{
+  background:#16222a;
+  color:#bbb;
+  text-align:center;
+  padding:15px;
+  font-size:14px;
+  margin-top:20px;
+}
+
+@media(max-width:768px){
+  .hero{height:300px;}
+  .hero h1{font-size:28px;}
+  .hero p{font-size:16px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>E-Commerce</h1>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="products.html">Products</a>
+    <a href="cart.html">Cart</a>
+    <a href="login.html">Login</a>
+    <a href="admin.html">Admin</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <video autoplay muted loop playsinline class="hero-video">
+    <source src="https://www.w3schools.com/howto/rain.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+  <div class="hero-content">
+    <h1>Discover Your Next Favorite Product</h1>
+    <p>Browse hundreds of categories at unbeatable prices.</p>
+  </div>
+</section>
+
+<div class="categories">
+  <button class="active" data-category="all">All</button>
+  <button data-category="electronics">Electronics</button>
+  <button data-category="fashion">Fashion</button>
+  <button data-category="home">Home</button>
+  <button data-category="sports">Sports</button>
+  <button data-category="beauty">Beauty</button>
+</div>
+
+<section id="product-list">
+
+</section>
+
+<footer>
+  <p>&copy; 2025 E-Commerce Store. All Rights Reserved.</p>
+</footer>
+
+<script>
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+
+const products = [
+  
+  {name:"MacBook Pro 16\"", price:"$2399", category:"electronics", img:"https://picsum.photos/200/150?random=1"},
+  {name:"Sony WH-1000XM5", price:"$349", category:"electronics", img:"https://picsum.photos/200/150?random=2"},
+  {name:"Samsung QLED TV", price:"$999", category:"electronics", img:"https://picsum.photos/200/150?random=3"},
+  {name:"iPhone 14 Pro", price:"$999", category:"electronics", img:"https://picsum.photos/200/150?random=4"},
+  {name:"Samsung Galaxy S23", price:"$899", category:"electronics", img:"https://picsum.photos/200/150?random=5"},
+  {name:"Apple AirPods", price:"$199", category:"electronics", img:"https://picsum.photos/200/150?random=6"},
+  {name:"Canon EOS 90D", price:"$1199", category:"electronics", img:"https://picsum.photos/200/150?random=7"},
+  {name:"iPad Pro", price:"$799", category:"electronics", img:"https://picsum.photos/200/150?random=8"},
+  {name:"Fitbit Charge 5", price:"$149", category:"electronics", img:"https://picsum.photos/200/150?random=9"},
+  {name:"GoPro HERO10", price:"$399", category:"electronics", img:"https://picsum.photos/200/150?random=10"},
+
+ 
+  {name:"Nike Air Zoom", price:"$130", category:"fashion", img:"https://picsum.photos/200/150?random=11"},
+  {name:"Adidas Hoodie", price:"$70", category:"fashion", img:"https://picsum.photos/200/150?random=12"},
+  {name:"Levi's Jeans", price:"$80", category:"fashion", img:"https://picsum.photos/200/150?random=13"},
+  {name:"Puma Sneakers", price:"$120", category:"fashion", img:"https://picsum.photos/200/150?random=14"},
+  {name:"Ray-Ban Sunglasses", price:"$150", category:"fashion", img:"https://picsum.photos/200/150?random=15"},
+  {name:"Casual T-Shirt", price:"$35", category:"fashion", img:"https://picsum.photos/200/150?random=16"},
+  {name:"Leather Belt", price:"$40", category:"fashion", img:"https://picsum.photos/200/150?random=17"},
+  {name:"Watch", price:"$199", category:"fashion", img:"https://picsum.photos/200/150?random=18"},
+  {name:"Scarf Set", price:"$25", category:"fashion", img:"https://picsum.photos/200/150?random=19"},
+  {name:"Backpack", price:"$60", category:"fashion", img:"https://picsum.photos/200/150?random=20"},
+
+ 
+  {name:"Non-stick Cookware", price:"$249", category:"home", img:"https://picsum.photos/200/150?random=21"},
+  {name:"Sofa Set", price:"$899", category:"home", img:"https://picsum.photos/200/150?random=22"},
+  {name:"Dining Table", price:"$499", category:"home", img:"https://picsum.photos/200/150?random=23"},
+  {name:"LED Lamp", price:"$45", category:"home", img:"https://picsum.photos/200/150?random=24"},
+  {name:"Bed Sheet Set", price:"$79", category:"home", img:"https://picsum.photos/200/150?random=25"},
+  {name:"Curtains Pack", price:"$60", category:"home", img:"https://picsum.photos/200/150?random=26"},
+  {name:"Coffee Maker", price:"$129", category:"home", img:"https://picsum.photos/200/150?random=27"},
+  {name:"Vacuum Cleaner", price:"$199", category:"home", img:"https://picsum.photos/200/150?random=28"},
+  {name:"Wall Art Set", price:"$89", category:"home", img:"https://picsum.photos/200/150?random=29"},
+  {name:"Bookshelf", price:"$159", category:"home", img:"https://picsum.photos/200/150?random=30"},
+
+  
+  {name:"Tennis Racket", price:"$99", category:"sports", img:"https://picsum.photos/200/150?random=31"},
+  {name:"Football", price:"$49", category:"sports", img:"https://picsum.photos/200/150?random=32"},
+  {name:"Basketball", price:"$39", category:"sports", img:"https://picsum.photos/200/150?random=33"},
+  {name:"Running Shoes", price:"$120", category:"sports", img:"https://picsum.photos/200/150?random=34"},
+  {name:"Yoga Mat", price:"$35", category:"sports", img:"https://picsum.photos/200/150?random=35"},
+  {name:"Gym Bag", price:"$60", category:"sports", img:"https://picsum.photos/200/150?random=36"},
+  {name:"Dumbbell Set", price:"$150", category:"sports", img:"https://picsum.photos/200/150?random=37"},
+  {name:"Water Bottle", price:"$25", category:"sports", img:"https://picsum.photos/200/150?random=38"},
+  {name:"Fitness Tracker", price:"$129", category:"sports", img:"https://picsum.photos/200/150?random=39"},
+  {name:"Helmet", price:"$70", category:"sports", img:"https://picsum.photos/200/150?random=40"},
+
+  
+  {name:"Luxury Skincare Combo", price:"$89", category:"beauty", img:"https://picsum.photos/200/150?random=41"},
+  {name:"Perfume Set", price:"$120", category:"beauty", img:"https://picsum.photos/200/150?random=42"},
+  {name:"Hair Dryer", price:"$70", category:"beauty", img:"https://picsum.photos/200/150?random=43"},
+  {name:"Makeup Kit", price:"$55", category:"beauty", img:"https://picsum.photos/200/150?random=44"},
+  {name:"Nail Polish Set", price:"$35", category:"beauty", img:"https://picsum.photos/200/150?random=45"},
+  {name:"Face Mask Set", price:"$45", category:"beauty", img:"https://picsum.photos/200/150?random=46"},
+  {name:"Moisturizer", price:"$40", category:"beauty", img:"https://picsum.photos/200/150?random=47"},
+  {name:"Lipstick Set", price:"$30", category:"beauty", img:"https://picsum.photos/200/150?random=48"},
+  {name:"Hair Serum", price:"$25", category:"beauty", img:"https://picsum.photos/200/150?random=49"},
+  {name:"Body Lotion", price:"$20", category:"beauty", img:"https://picsum.photos/200/150?random=50"},
+];
+
+
+const productList = document.getElementById("product-list");
+
+function displayProducts(filter="all"){
+  productList.innerHTML = "";
+  const filtered = filter==="all" ? products : products.filter(p=>p.category===filter);
+  
+  filtered.forEach(p=>{
+    const div = document.createElement("div");
+    div.classList.add("product");
+    div.innerHTML = `
+      <img src="${p.img}" alt="${p.name}">
+      <h3>${p.name}</h3>
+      <p>${p.price}</p>
+      <button>Add to Cart</button>
+    `;
+    productList.appendChild(div);
+
+    
+    const button = div.querySelector("button");
+    button.addEventListener("click", () => {
+      cart.push({name: p.name, price: p.price, img: p.img});
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert(`${p.name} has been added to your cart!`);
+    });
+  });
+}
+
+displayProducts();
+
+
+const categoryButtons = document.querySelectorAll(".categories button");
+categoryButtons.forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    categoryButtons.forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const cat = btn.getAttribute("data-category");
+    displayProducts(cat);
+  });
+});
+</script>
+
+</body>
+</html>
